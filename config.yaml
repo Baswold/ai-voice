@@ -1,0 +1,99 @@
+# Voice AI Configuration
+# Full-duplex voice assistant with barge-in capability
+
+# Audio settings
+audio:
+  sample_rate: 16000
+  frame_ms: 20
+  input_device: null   # null = default device, or specify device name/id
+  output_device: null  # null = default device, or specify device name/id
+  channels: 1
+
+# Voice Activity Detection
+vad:
+  aggressiveness: 2              # WebRTC VAD aggressiveness (0-3, 3 most aggressive)
+  barge_in_min_ms: 160          # Minimum speech duration to trigger barge-in
+  silence_ms_after_user: 650    # Silence duration before finalizing user speech
+  long_pause_ms: 900            # Pause duration considered "long" for interrupts
+  min_speech_frames: 3          # Min consecutive frames for speech detection
+  min_silence_frames: 8         # Min consecutive frames for silence detection
+  energy_threshold: 0.01        # Fallback energy threshold if WebRTC VAD unavailable
+
+# AI Interrupt behavior
+interrupts:
+  enable: true                  # Enable AI proactive interrupts
+  interrupt_after_ms: 18000     # Interrupt after 18s of continuous speech
+  max_interrupt_speech_ms: 2500 # Max duration for interrupt responses
+  keywords: ["help", "wait", "stop", "computer"]  # Keywords that trigger help interrupts
+  wake_keywords: ["computer", "ai", "assistant"]  # Wake words for interrupts
+  safety_patterns: true         # Enable safety correction interrupts
+
+# Speech-to-Text (STT) settings
+stt:
+  engine: "faster-whisper"
+  model: "medium.en"           # Whisper model size (tiny, base, small, medium, large)
+  compute_type: "auto"         # auto, int8, float16, float32
+  device: "auto"               # auto, cpu, cuda
+  beam_size: 1                 # Beam size for decoding (1 for speed)
+  chunk_duration_ms: 1000      # Duration of each processing chunk
+  overlap_ms: 200              # Overlap between chunks for continuity
+
+# Large Language Model settings
+llm:
+  base_url: "http://localhost:11434/v1"  # Ollama endpoint
+  api_key: "ollama"            # API key (can be "ollama" for local)
+  model: "gemma2:2b"           # Using Gemma 2B model as requested
+  temperature: 0.6             # Sampling temperature
+  max_tokens: 400              # Maximum tokens per response
+  timeout: 30                  # Request timeout in seconds
+  max_retries: 3               # Maximum retry attempts
+
+# Text-to-Speech settings
+tts:
+  engine: "kitten-tts"         # TTS engine (kitten-tts as requested)
+  voice: "default"             # Voice name (depends on kitten-tts voices available)
+  speed: 1.0                   # Speech speed multiplier
+  chunk_sentences: true        # Break long responses into chunks for barge-in
+  max_chunk_length: 150        # Maximum characters per chunk
+  stream: false                # Whether to use streaming TTS (if supported)
+
+# Waiting/Patient mode
+waiting:
+  enable: true                 # Enable WAITING state
+  default: "manual"            # "manual" | "auto" - how to enter waiting mode
+  max_wait_ms: 1800000         # 30 minutes maximum wait time
+  periodic_prompt_ms: 300000   # Every 5 minutes, show gentle check-in in UI only
+  resume_keywords: ["resume", "continue", "your turn", "go ahead", "okay resume"]
+  hold_keywords: ["hold on", "one minute", "stand by", "wait please", "give me a moment"]
+
+# User Interface settings
+ui:
+  enable: true                 # Enable GUI (set false for headless)
+  large_font: false            # Use larger fonts for accessibility
+  stay_open_after_end: false   # Keep UI open after end chat
+  window_width: 800
+  window_height: 600
+
+# Session management
+session:
+  end_chat_keywords: ["end chat", "we're done", "stop listening", "that's all", "goodbye", "bye bye"]
+  save_logs: true              # Save conversation logs
+  logs_dir: "./logs"           # Directory for log files
+  auto_save_interval_ms: 300000  # Auto-save every 5 minutes
+
+# Conversation settings
+conversation:
+  max_history_turns: 20        # Maximum turns to keep in context
+  max_context_length: 4000     # Maximum characters in context window
+
+# Logging
+logging:
+  level: "INFO"                # DEBUG, INFO, WARNING, ERROR
+  file: null                   # Log file path (null = console only)
+
+# Development/Debug settings
+debug:
+  show_vad_status: false       # Show VAD status in console
+  show_partial_transcripts: true  # Show partial STT results
+  show_timing_info: false      # Show timing information
+  save_audio_chunks: false     # Save audio chunks for debugging
