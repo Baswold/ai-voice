@@ -82,6 +82,28 @@ python -m src.voice_ai.main
 python -m src.voice_ai.main --no-ui
 ```
 
+## 🧪 Testing
+
+Automated tests cover the core control flow and configuration helpers without
+touching real audio devices or LLM endpoints. The suite relies on pytest with
+async-aware fixtures and lightweight mocks for audio input/output, streaming
+STT, and TTS components so it runs quickly in any environment.
+
+1. Install the development dependencies:
+
+   ```bash
+   pip install -e .[dev]
+   ```
+
+2. Run the full test suite:
+
+   ```bash
+   pytest
+   ```
+
+The tests can be executed locally or in CI, and they will automatically pick up
+environment variable overrides when exercising configuration loading.
+
 ## 🎛️ Controls & Hotkeys
 
 ### Keyboard Shortcuts
