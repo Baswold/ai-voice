@@ -4,10 +4,11 @@ import asyncio
 import argparse
 import logging
 import sys
+from functools import partial
 from pathlib import Path
 
 from .utils import setup_logging, load_config
-from .barge_in import ConversationLoop
+from .barge_in import ConversationLoop, ConversationState
 from .hotkeys import create_hotkey_manager, HotkeyAction
 
 
@@ -149,6 +150,16 @@ async def test_components(config):
     return success_count == total_tests
 
 
+def toggle_waiting_mode(loop: ConversationLoop) -> None:
+    """Toggle between WAITING and LISTENING conversation states."""
+    target_state = (
+        ConversationState.WAITING
+        if loop.current_state != ConversationState.WAITING
+        else ConversationState.LISTENING
+    )
+    loop._transition_to(target_state, "manual_toggle")
+
+
 async def run_headless(config):
     """Run in headless mode without GUI."""
     print("Starting Voice AI in headless mode...")
@@ -164,13 +175,10 @@ async def run_headless(config):
     hotkey_manager.register_callback(HotkeyAction.MUTE_TOGGLE, loop.toggle_mute)
     hotkey_manager.register_callback(HotkeyAction.STOP_TTS, loop.stop_tts)
     hotkey_manager.register_callback(HotkeyAction.RESET_STATE, loop.reset_state)
-    hotkey_manager.register_callback(HotkeyAction.HOLD_RESUME, 
-                                   lambda: loop._transition_to(
-                                       ConversationLoop.ConversationState.WAITING 
-                                       if loop.current_state != ConversationLoop.ConversationState.WAITING
-                                       else ConversationLoop.ConversationState.LISTENING,
-                                       "manual_toggle"
-                                   ))
+    hotkey_manager.register_callback(
+        HotkeyAction.HOLD_RESUME,
+        partial(toggle_waiting_mode, loop),
+    )
     hotkey_manager.register_callback(HotkeyAction.END_CHAT, 
                                    lambda: loop.session_manager.request_shutdown("hotkey") 
                                    if loop.session_manager else None)
